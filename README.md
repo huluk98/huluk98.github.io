@@ -1,13 +1,17 @@
-# Attention Mechanisms GitHub Pages Site
+# GitHub Pages Site
 
-This repository is a static GitHub Pages starter focused only on different
-types of attention.
+This repository publishes `https://huluk98.github.io/`.
+
+The attention material lives as its own outlet:
+
+```text
+https://huluk98.github.io/attention-mechanisms/
+```
 
 ## Update The Page
 
-Edit `index.html` and replace the placeholder paragraphs with the relevant
-LaTeX-derived explanations. Inline math can use `\( ... \)`, and display math
-can use:
+Edit `attention-mechanisms/index.html` to update the attention notes. Inline
+math can use `\( ... \)`, and display math can use:
 
 ```tex
 \[

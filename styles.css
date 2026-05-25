@@ -123,6 +123,67 @@ h2 {
   font-size: 1.05rem;
 }
 
+.article-section {
+  color: var(--ink);
+}
+
+.article-section h3 {
+  max-width: 760px;
+  margin: 52px 0 0;
+  color: var(--ink);
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  line-height: 1.22;
+  letter-spacing: 0;
+}
+
+.article-section strong {
+  color: var(--ink);
+}
+
+.article-section ul,
+.article-section ol {
+  max-width: 760px;
+  margin: 18px 0 0;
+  padding-left: 1.35rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.article-section li + li {
+  margin-top: 8px;
+}
+
+.article-meta,
+.pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 760px;
+  margin-top: 18px;
+}
+
+.article-meta {
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.article-meta span::before {
+  color: var(--gold);
+  content: "/";
+  margin-right: 8px;
+}
+
+.pill-list span {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 0.78rem;
+  font-weight: 750;
+  padding: 5px 10px;
+}
+
 .equation {
   overflow-x: auto;
   margin: 28px 0 0;
@@ -131,6 +192,70 @@ h2 {
   border-radius: 8px;
   background: var(--panel);
   padding: 20px;
+}
+
+.table-wrap {
+  max-width: 820px;
+  overflow-x: auto;
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+th,
+td {
+  padding: 13px 16px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #edf7f5;
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
+td {
+  border-top: 1px solid var(--line);
+}
+
+blockquote {
+  max-width: 760px;
+  margin: 22px 0 0;
+  border-left: 5px solid var(--rose);
+  background: #fff7f8;
+  padding: 14px 18px;
+}
+
+blockquote p {
+  margin: 0;
+  color: var(--ink);
+}
+
+pre {
+  max-width: 760px;
+  overflow-x: auto;
+  margin: 22px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #18212b;
+  color: #f6f8fa;
+  padding: 18px 20px;
+}
+
+code {
+  font-family:
+    "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.95rem;
 }
 
 @media (max-width: 760px) {

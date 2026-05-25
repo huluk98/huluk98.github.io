@@ -46,26 +46,379 @@
     </header>
 
     <main class="wrap">
-      <section class="attention-section" id="scaled-dot-product">
+      <article class="attention-section article-section" id="scaled-dot-product">
         <p class="section-kicker">Core form</p>
-        <h2>Scaled Dot-Product Attention</h2>
+        <h2>Scaled Dot-Product Attention from the Ground Up</h2>
+        <div class="article-meta">
+          <time datetime="2026-05-25">May 25, 2026</time>
+          <span>Transformer</span>
+          <span>Attention</span>
+          <span>Deep Learning</span>
+        </div>
+        <div class="pill-list" aria-label="Tags">
+          <span>attention</span>
+          <span>transformer</span>
+          <span>scaled-dot-product-attention</span>
+          <span>qkv</span>
+          <span>pytorch</span>
+        </div>
         <p>
-          Scaled dot-product attention compares queries and keys with a dot
-          product, normalizes the scores, and uses the resulting weights to
-          combine values.
+          Scaled dot-product attention is the core operation behind Transformer
+          models. It answers a simple question: <strong>given a token, which
+          other tokens should it look at, and how much information should it
+          retrieve from them?</strong>
         </p>
+        <p>The standard attention equation is:</p>
         <div class="equation">
           \[
             \operatorname{Attention}(Q,K,V)
             =
-            \operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
+            \operatorname{softmax}
+            \left(
+              \frac{QK^\top}{\sqrt{d_k}}
+            \right)V
           \]
         </div>
         <p>
-          Replace this paragraph with your LaTeX explanation of the mechanism,
-          assumptions, and the role of the scaling factor.
+          This equation was introduced in the Transformer architecture, where
+          attention is defined as mapping a query and a set of key-value pairs
+          to an output. The output is a weighted sum of values, and the weights
+          come from the compatibility between queries and keys.
         </p>
-      </section>
+
+        <h3>1. From Token Vectors to Q, K, and V</h3>
+        <p>Suppose we have an input sequence represented as:</p>
+        <div class="equation">
+          \[
+            X \in \mathbb{R}^{T \times d_{\text{model}}}
+          \]
+        </div>
+        <p>where:</p>
+        <ul>
+          <li>\(T\) is the number of tokens.</li>
+          <li>
+            \(d_{\text{model}}\) is the hidden dimension of each token vector.
+          </li>
+        </ul>
+        <p>
+          For a single token \(x_i\), attention first creates three projected
+          vectors:
+        </p>
+        <div class="equation">
+          \[
+            q_i = x_i W^Q
+          \]
+        </div>
+        <div class="equation">
+          \[
+            k_i = x_i W^K
+          \]
+        </div>
+        <div class="equation">
+          \[
+            v_i = x_i W^V
+          \]
+        </div>
+        <p>
+          Here, \(W^Q\), \(W^K\), and \(W^V\) are
+          <strong>learned weight matrices</strong>, not the query, key, and
+          value vectors themselves.
+        </p>
+        <p>The meanings are:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>\(x_i\)</td>
+                <td>Input embedding or hidden vector of token \(i\)</td>
+              </tr>
+              <tr>
+                <td>\(W^Q\)</td>
+                <td>Learned query projection matrix</td>
+              </tr>
+              <tr>
+                <td>\(W^K\)</td>
+                <td>Learned key projection matrix</td>
+              </tr>
+              <tr>
+                <td>\(W^V\)</td>
+                <td>Learned value projection matrix</td>
+              </tr>
+              <tr>
+                <td>\(q_i\)</td>
+                <td>Query vector</td>
+              </tr>
+              <tr>
+                <td>\(k_i\)</td>
+                <td>Key vector</td>
+              </tr>
+              <tr>
+                <td>\(v_i\)</td>
+                <td>Value vector</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The intuition is:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Intuition</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Query</td>
+                <td>What this token is looking for</td>
+              </tr>
+              <tr>
+                <td>Key</td>
+                <td>What this token offers for matching</td>
+              </tr>
+              <tr>
+                <td>Value</td>
+                <td>The information this token provides if attended to</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. Dimensions of Q, K, and V</h3>
+        <p>The input token vector has dimension:</p>
+        <div class="equation">
+          \[
+            x_i \in \mathbb{R}^{d_{\text{model}}}
+          \]
+        </div>
+        <p>The projection matrices usually have shapes:</p>
+        <div class="equation">
+          \[
+            W^Q \in \mathbb{R}^{d_{\text{model}} \times d_k}
+          \]
+        </div>
+        <div class="equation">
+          \[
+            W^K \in \mathbb{R}^{d_{\text{model}} \times d_k}
+          \]
+        </div>
+        <div class="equation">
+          \[
+            W^V \in \mathbb{R}^{d_{\text{model}} \times d_v}
+          \]
+        </div>
+        <p>Therefore:</p>
+        <div class="equation">
+          \[
+            q_i \in \mathbb{R}^{d_k}
+          \]
+        </div>
+        <div class="equation">
+          \[
+            k_i \in \mathbb{R}^{d_k}
+          \]
+        </div>
+        <div class="equation">
+          \[
+            v_i \in \mathbb{R}^{d_v}
+          \]
+        </div>
+        <p>
+          The query and key vectors must have the same dimension \(d_k\),
+          because attention computes their dot product:
+        </p>
+        <div class="equation">
+          \[
+            q_i k_j^\top
+          \]
+        </div>
+        <p>
+          The value dimension \(d_v\) can technically be different, although in
+          many Transformer implementations:
+        </p>
+        <div class="equation">
+          \[
+            d_k = d_v = d_{\text{head}}
+          \]
+        </div>
+        <p>For multi-head attention, each head often uses:</p>
+        <div class="equation">
+          \[
+            d_{\text{head}} = \frac{d_{\text{model}}}{h}
+          \]
+        </div>
+        <p>where \(h\) is the number of attention heads.</p>
+        <p>For example, if:</p>
+        <div class="equation">
+          \[
+            d_{\text{model}} = 768
+          \]
+        </div>
+        <p>and:</p>
+        <div class="equation">
+          \[
+            h = 12
+          \]
+        </div>
+        <p>then:</p>
+        <div class="equation">
+          \[
+            d_{\text{head}} = \frac{768}{12} = 64
+          \]
+        </div>
+        <p>
+          So each head has 64-dimensional Q, K, and V vectors. After all 12
+          heads are concatenated, the model returns to the full 768-dimensional
+          representation.
+        </p>
+
+        <h3>3. Why Compute \(QK^\top\)?</h3>
+        <p>For the full sequence:</p>
+        <div class="equation">
+          \[
+            Q = XW^Q
+          \]
+        </div>
+        <div class="equation">
+          \[
+            K = XW^K
+          \]
+        </div>
+        <div class="equation">
+          \[
+            V = XW^V
+          \]
+        </div>
+        <p>The attention score matrix is:</p>
+        <div class="equation">
+          \[
+            QK^\top
+          \]
+        </div>
+        <p>If:</p>
+        <div class="equation">
+          \[
+            Q \in \mathbb{R}^{T \times d_k}
+          \]
+        </div>
+        <p>and:</p>
+        <div class="equation">
+          \[
+            K^\top \in \mathbb{R}^{d_k \times T}
+          \]
+        </div>
+        <p>then:</p>
+        <div class="equation">
+          \[
+            QK^\top \in \mathbb{R}^{T \times T}
+          \]
+        </div>
+        <p>
+          This gives a token-by-token similarity matrix. Each row corresponds to
+          one query token, and each column corresponds to one key token.
+        </p>
+        <p>The entry at row \(i\), column \(j\) is:</p>
+        <div class="equation">
+          \[
+            q_i k_j^\top
+          \]
+        </div>
+        <p>which measures how much token \(i\) should attend to token \(j\).</p>
+
+        <h3>4. Why Divide by \(\sqrt{d_k}\)?</h3>
+        <p>
+          The dot product can become large when \(d_k\) is large. If the
+          components of \(q\) and \(k\) have mean 0 and variance 1, then:
+        </p>
+        <div class="equation">
+          \[
+            q \cdot k = \sum_{r=1}^{d_k} q_r k_r
+          \]
+        </div>
+        <p>
+          The variance of this sum grows with \(d_k\). As a result, large
+          \(d_k\) can produce large attention scores.
+        </p>
+        <p>
+          Large scores make softmax overly sharp, causing one token to dominate
+          the attention distribution and potentially leading to small gradients.
+        </p>
+        <p>To stabilize the score magnitude, scaled dot-product attention divides by:</p>
+        <div class="equation">
+          \[
+            \sqrt{d_k}
+          \]
+        </div>
+        <p>So the score becomes:</p>
+        <div class="equation">
+          \[
+            \frac{QK^\top}{\sqrt{d_k}}
+          \]
+        </div>
+        <p>This keeps the softmax input in a more stable numerical range.</p>
+
+        <h3>5. Why Softmax?</h3>
+        <p>After scaling, we apply softmax row by row:</p>
+        <div class="equation">
+          \[
+            A =
+            \operatorname{softmax}
+            \left(
+              \frac{QK^\top}{\sqrt{d_k}}
+            \right)
+          \]
+        </div>
+        <p>Each row of \(A\) becomes a probability distribution over tokens:</p>
+        <div class="equation">
+          \[
+            \sum_{j=1}^{T} A_{ij} = 1
+          \]
+        </div>
+        <p>So \(A_{ij}\) means:</p>
+        <blockquote>
+          <p>how much token \(i\) attends to token \(j\).</p>
+        </blockquote>
+
+        <h3>6. Why Multiply by \(V\)?</h3>
+        <p>
+          The attention matrix \(A\) tells the model <strong>where to look</strong>.
+        </p>
+        <p>The value matrix \(V\) contains the information to retrieve.</p>
+        <p>So the final attention output is:</p>
+        <div class="equation">
+          \[
+            O = AV
+          \]
+        </div>
+        <p>For each token:</p>
+        <div class="equation">
+          \[
+            o_i = \sum_{j=1}^{T} A_{ij}v_j
+          \]
+        </div>
+        <p>This means each output token is a weighted sum of value vectors.</p>
+        <p>The full process is:</p>
+        <ol>
+          <li>Compare every query with every key.</li>
+          <li>Scale the scores by \(\sqrt{d_k}\).</li>
+          <li>Convert scores into probabilities with softmax.</li>
+          <li>Use those probabilities to mix the value vectors.</li>
+        </ol>
+
+        <h3>7. Minimal Numerical Example</h3>
+        <p>Suppose we have 4 tokens:</p>
+        <pre><code>x1 = Turn
+x2 = on
+x3 = bedroom
+x4 = light</code></pre>
+      </article>
 
       <section class="attention-section" id="self-attention">
         <p class="section-kicker">Within one sequence</p>

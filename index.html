@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Attention Mechanisms</title>
+    <meta
+      name="description"
+      content="A concise guide to different types of attention mechanisms."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [["\\(", "\\)"]],
+          displayMath: [["\\[", "\\]"]],
+        },
+      };
+    </script>
+    <script
+      async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    ></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-grid">
+        <div>
+          <p class="eyebrow">Attention mechanisms</p>
+          <h1>Different Types of Attention</h1>
+          <p class="lede">
+            A focused set of notes on the major attention variants used in
+            sequence modeling and neural architectures.
+          </p>
+        </div>
+        <nav class="toc" aria-label="Attention type index">
+          <a href="#scaled-dot-product">Scaled dot-product</a>
+          <a href="#self-attention">Self-attention</a>
+          <a href="#cross-attention">Cross-attention</a>
+          <a href="#multi-head-attention">Multi-head</a>
+          <a href="#masked-attention">Masked</a>
+          <a href="#sparse-attention">Sparse</a>
+          <a href="#linear-attention">Linear</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="attention-section" id="scaled-dot-product">
+        <p class="section-kicker">Core form</p>
+        <h2>Scaled Dot-Product Attention</h2>
+        <p>
+          Scaled dot-product attention compares queries and keys with a dot
+          product, normalizes the scores, and uses the resulting weights to
+          combine values.
+        </p>
+        <div class="equation">
+          \[
+            \operatorname{Attention}(Q,K,V)
+            =
+            \operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
+          \]
+        </div>
+        <p>
+          Replace this paragraph with your LaTeX explanation of the mechanism,
+          assumptions, and the role of the scaling factor.
+        </p>
+      </section>
+
+      <section class="attention-section" id="self-attention">
+        <p class="section-kicker">Within one sequence</p>
+        <h2>Self-Attention</h2>
+        <p>
+          Self-attention forms queries, keys, and values from the same sequence,
+          allowing each token to gather information from other tokens in that
+          sequence.
+        </p>
+        <p>
+          Replace this paragraph with your LaTeX material for self-attention,
+          including any notation for token representations or projection
+          matrices.
+        </p>
+      </section>
+
+      <section class="attention-section" id="cross-attention">
+        <p class="section-kicker">Between sequences</p>
+        <h2>Cross-Attention</h2>
+        <p>
+          Cross-attention uses queries from one source and keys and values from
+          another, making it useful for encoder-decoder models and conditioning
+          on external context.
+        </p>
+        <p>
+          Replace this paragraph with the LaTeX section that describes how
+          cross-attention differs from self-attention.
+        </p>
+      </section>
+
+      <section class="attention-section" id="multi-head-attention">
+        <p class="section-kicker">Multiple subspaces</p>
+        <h2>Multi-Head Attention</h2>
+        <p>
+          Multi-head attention runs several attention operations in parallel,
+          allowing different heads to capture different relationships before
+          their outputs are concatenated and projected.
+        </p>
+        <div class="equation">
+          \[
+            \operatorname{MultiHead}(Q,K,V)
+            =
+            \operatorname{Concat}(\operatorname{head}_1,\ldots,\operatorname{head}_h)W^O
+          \]
+        </div>
+        <p>
+          Replace this paragraph with your discussion of head projections,
+          dimensionality, and interpretation.
+        </p>
+      </section>
+
+      <section class="attention-section" id="masked-attention">
+        <p class="section-kicker">Autoregressive control</p>
+        <h2>Masked or Causal Attention</h2>
+        <p>
+          Masked attention restricts which positions can be attended to. In
+          causal language modeling, each token can attend only to itself and
+          earlier tokens.
+        </p>
+        <p>
+          Replace this paragraph with your LaTeX treatment of masks, causal
+          structure, and decoding.
+        </p>
+      </section>
+
+      <section class="attention-section" id="sparse-attention">
+        <p class="section-kicker">Reduced connectivity</p>
+        <h2>Sparse Attention</h2>
+        <p>
+          Sparse attention reduces the full attention pattern by limiting each
+          token to a subset of positions, such as local windows, strided
+          positions, or selected global tokens.
+        </p>
+        <p>
+          Replace this paragraph with your notes on local, block-sparse, or
+          long-context variants.
+        </p>
+      </section>
+
+      <section class="attention-section" id="linear-attention">
+        <p class="section-kicker">Efficiency-oriented</p>
+        <h2>Linear Attention</h2>
+        <p>
+          Linear attention rewrites or approximates the attention computation so
+          memory and time can scale linearly with sequence length under certain
+          assumptions.
+        </p>
+        <p>
+          Replace this paragraph with your LaTeX explanation of the feature-map
+          view, kernelization, or approximation being used.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
